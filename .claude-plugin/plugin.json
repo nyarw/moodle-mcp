@@ -1,6 +1,6 @@
 {
 	"name": "moodle",
-	"version": "1.0.1",
+	"version": "1.1.0",
 	"description": "Read your Moodle: assignments, grades, deadlines and course files.",
 	"author": { "name": "nyarw" },
 	"license": "MIT",
