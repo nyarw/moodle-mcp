@@ -227,6 +227,17 @@ async function courseList() {
 	}));
 }
 
+// Link activities have no files, and labels often are nothing but their description.
+const moduleInfo = (m) => ({
+	type: m.modname,
+	name: m.name,
+	url: m.url,
+	link: m.contents?.find((c) => c.type === "url")?.fileurl,
+	description: plain(m.description) || undefined,
+	dates: m.dates?.map((d) => `${d.label} ${when(d.timestamp)}`),
+	files: m.contents?.filter((c) => c.type === "file").map(file),
+});
+
 async function contents(query) {
 	assert(query, "Usage: contents <course id or name>");
 	const result = [];
@@ -239,13 +250,7 @@ async function contents(query) {
 			sections: sections.map((s) => ({
 				name: s.name,
 				summary: plain(s.summary),
-				modules: s.modules.map((m) => ({
-					type: m.modname,
-					name: m.name,
-					url: m.url,
-					dates: m.dates?.map((d) => `${d.label} ${when(d.timestamp)}`),
-					files: m.contents?.filter((c) => c.type === "file").map(file),
-				})),
+				modules: s.modules.map(moduleInfo),
 			})),
 		});
 	}
@@ -540,6 +545,15 @@ function selftest() {
 	assert.throws(() =>
 		fileAddress(`${site}/pluginfile.php/../login/index.php`, site),
 	);
+	const link = "https://docs.example/d/1";
+	const info = moduleInfo({
+		modname: "url",
+		description: "<p>read me</p>",
+		contents: [{ type: "url", fileurl: link }],
+	});
+	assert.equal(info.link, link);
+	assert.equal(info.description, "read me");
+	assert.deepEqual(info.files, []);
 	return "ok";
 }
 
