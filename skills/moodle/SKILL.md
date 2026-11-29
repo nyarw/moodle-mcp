@@ -21,6 +21,8 @@ Use the `moodle` MCP server's tools. Never run `moodle.mjs` through a shell to r
 | `file`     | the contents of a file listed by `show` or `contents`                   |
 | `login`    | a fresh token, signed in through Acceso Único; see Logging in           |
 
+When instructions or attachments are not in `show`, look for them in the same section with `contents`: `link` is where a `url` activity points, and `description` is the text under an activity or label. `file` only opens Moodle files, so read an outside `link` with other tools.
+
 Call `file` without `save` first: it keeps the file in memory. PDF text loses layout and pictures, so use `save` when those matter, or for Word and other formats, then read the returned path. Never run a downloaded file.
 
 ## Reading the results

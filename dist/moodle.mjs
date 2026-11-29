@@ -63112,6 +63112,15 @@ async function courseList() {
     progress: c2.progress
   }));
 }
+var moduleInfo = (m2) => ({
+  type: m2.modname,
+  name: m2.name,
+  url: m2.url,
+  link: m2.contents?.find((c2) => c2.type === "url")?.fileurl,
+  description: plain(m2.description) || void 0,
+  dates: m2.dates?.map((d2) => `${d2.label} ${when(d2.timestamp)}`),
+  files: m2.contents?.filter((c2) => c2.type === "file").map(file)
+});
 async function contents(query) {
   assert3(query, "Usage: contents <course id or name>");
   const result = [];
@@ -63124,13 +63133,7 @@ async function contents(query) {
       sections: sections.map((s2) => ({
         name: s2.name,
         summary: plain(s2.summary),
-        modules: s2.modules.map((m2) => ({
-          type: m2.modname,
-          name: m2.name,
-          url: m2.url,
-          dates: m2.dates?.map((d2) => `${d2.label} ${when(d2.timestamp)}`),
-          files: m2.contents?.filter((c2) => c2.type === "file").map(file)
-        }))
+        modules: s2.modules.map(moduleInfo)
       }))
     });
   }
@@ -63407,6 +63410,15 @@ function selftest() {
   assert3.throws(
     () => fileAddress(`${site}/pluginfile.php/../login/index.php`, site)
   );
+  const link = "https://docs.example/d/1";
+  const info2 = moduleInfo({
+    modname: "url",
+    description: "<p>read me</p>",
+    contents: [{ type: "url", fileurl: link }]
+  });
+  assert3.equal(info2.link, link);
+  assert3.equal(info2.description, "read me");
+  assert3.deepEqual(info2.files, []);
   return "ok";
 }
 function createServer() {
